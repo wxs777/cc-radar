@@ -3,7 +3,7 @@ from pathlib import Path
 
 import frontmatter
 
-from .models import SessionFile, SkillInfo
+from .models import ClaudeMdFile, SessionFile, SkillInfo
 
 
 def find_sessions(claude_home: Path) -> list[SessionFile]:
@@ -53,4 +53,37 @@ def find_skills(claude_home: Path) -> list[SkillInfo]:
                 ),
             )
         )
+    return results
+
+
+def find_claude_md(claude_home: Path, project_root: Path | None) -> list[ClaudeMdFile]:
+    """Find global and (optionally) project CLAUDE.md files.
+
+    Line count = total newline-terminated lines (raw count, no filtering).
+    """
+    results: list[ClaudeMdFile] = []
+
+    global_md = claude_home / "CLAUDE.md"
+    if global_md.is_file():
+        text = global_md.read_text()
+        results.append(
+            ClaudeMdFile(
+                path=global_md,
+                line_count=text.count("\n"),
+                scope="global",
+            )
+        )
+
+    if project_root is not None:
+        project_md = project_root / "CLAUDE.md"
+        if project_md.is_file():
+            text = project_md.read_text()
+            results.append(
+                ClaudeMdFile(
+                    path=project_md,
+                    line_count=text.count("\n"),
+                    scope="project",
+                )
+            )
+
     return results

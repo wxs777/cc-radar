@@ -1,5 +1,5 @@
 from pathlib import Path
-from cc_radar.collector import find_sessions, find_skills
+from cc_radar.collector import find_claude_md, find_sessions, find_skills
 
 
 def test_find_sessions_returns_all_jsonl_under_projects(fixtures_dir):
@@ -53,3 +53,23 @@ def test_find_skills_marks_source_personal(fixtures_dir):
 
 def test_find_skills_returns_empty_when_skills_dir_missing(tmp_path):
     assert find_skills(tmp_path) == []
+
+
+def test_find_claude_md_finds_global(fixtures_dir):
+    home = fixtures_dir / "home_claude"
+    files = find_claude_md(home, project_root=None)
+    assert len(files) == 1
+    assert files[0].scope == "global"
+    assert files[0].line_count == 5
+
+
+def test_find_claude_md_returns_empty_when_missing(tmp_path):
+    assert find_claude_md(tmp_path, project_root=None) == []
+
+
+def test_find_claude_md_finds_project_when_given(fixtures_dir, tmp_path):
+    home = fixtures_dir / "home_claude"
+    (tmp_path / "CLAUDE.md").write_text("project rule 1\nproject rule 2\n")
+    files = find_claude_md(home, project_root=tmp_path)
+    scopes = sorted(f.scope for f in files)
+    assert scopes == ["global", "project"]
