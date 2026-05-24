@@ -243,7 +243,7 @@ where `record.message.content[i].name == "Skill"`
 
 3. **`usage` is always present** on assistant records, including detailed `cache_creation_input_tokens` and `cache_read_input_tokens`. Token accounting is feasible from assistant records alone.
 
-4. **`tool_result.content` can be a string or list**. Observed as string in this file; guard for list variant to be safe.
+4. **`tool_result.content` can be a string or list**. Both shapes observed in live data (confirmed by sampling); guard for both when parsing.
 
 5. **`thinking` blocks appear** before `tool_use` blocks in the same content array when extended thinking is active. Content is an ordered list — do not assume text-only.
 
