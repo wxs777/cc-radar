@@ -92,7 +92,7 @@ Present on `user` and `assistant` records (and most others):
     "is_error": false
   }
   ```
-  Note: `content` is a plain string (not a list) in observed data.
+  Note: `content` is a **string or list of blocks** — do not assume scalar. Both shapes exist in live data (confirmed by sampling). Guard for both when parsing.
 
 - **image block**:
   ```json
@@ -254,3 +254,5 @@ where `record.message.content[i].name == "Skill"`
 8. **`system` records** with `subtype` field mark conversation boundaries (start/end). Useful for segmenting sessions.
 
 9. **`caller.type`** is always `"direct"` in observed data. Not useful for distinguishing skill types.
+
+10. **Zero Skill events is a valid case.** Skill events WERE found in this user's data (71 events, 6 projects), but a session or project with no Skill events is entirely normal. A downstream parser extracting Skill events must return an empty list — not raise an error — when none are present. Do not treat an empty result as a parse failure.
