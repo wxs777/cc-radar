@@ -3,8 +3,9 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from .collector import find_sessions
-from .parser.jsonl import parse_session, extract_skill_uses
+from .collector import find_claude_md, find_sessions, find_skills
+from .parser.claude_md import count_candidate_rules
+from .parser.jsonl import extract_skill_uses, parse_session
 
 
 class CheckStatus(Enum):
@@ -81,6 +82,41 @@ def run_doctor(claude_home: Path) -> dict[str, Check]:
             name="session_parse_errors",
             status=CheckStatus.WARN,
             message=f"Skipped {skipped_sessions} session(s) due to parse errors.",
+        )
+
+    # Check 3: any personal skills installed?
+    skills = find_skills(claude_home)
+    if skills:
+        report["skills"] = Check(
+            name="skills",
+            status=CheckStatus.OK,
+            message=f"Found {len(skills)} personal skill(s).",
+        )
+    else:
+        report["skills"] = Check(
+            name="skills",
+            status=CheckStatus.WARN,
+            message="No personal skills found under ~/.claude/skills/.",
+        )
+
+    # Check 4: CLAUDE.md present? How many candidate rules?
+    md_files = find_claude_md(claude_home, project_root=None)
+    if md_files:
+        details: list[str] = []
+        for f in md_files:
+            text = f.path.read_text()
+            n_rules = count_candidate_rules(text)
+            details.append(f"{f.scope}: {f.line_count} lines, ~{n_rules} candidate rules")
+        report["claude_md"] = Check(
+            name="claude_md",
+            status=CheckStatus.OK,
+            message="; ".join(details),
+        )
+    else:
+        report["claude_md"] = Check(
+            name="claude_md",
+            status=CheckStatus.WARN,
+            message="No CLAUDE.md found.",
         )
 
     return report

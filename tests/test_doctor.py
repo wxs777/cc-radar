@@ -43,3 +43,31 @@ def test_doctor_warns_skill_events_when_no_sessions(tmp_path):
     assert check is not None
     assert check.status == CheckStatus.WARN
     assert "no sessions" in check.message.lower() or "cannot determine" in check.message.lower()
+
+
+def test_doctor_reports_skill_count(fixtures_dir):
+    home = fixtures_dir / "home_claude"
+    report = run_doctor(home)
+    check = report["skills"]
+    assert check.status == CheckStatus.OK
+    assert "2" in check.message  # skill-a and skill-b
+
+
+def test_doctor_warns_when_no_skills(tmp_path):
+    report = run_doctor(tmp_path)
+    check = report["skills"]
+    assert check.status == CheckStatus.WARN
+
+
+def test_doctor_reports_claude_md_global(fixtures_dir):
+    home = fixtures_dir / "home_claude"
+    report = run_doctor(home)
+    check = report["claude_md"]
+    assert check.status == CheckStatus.OK
+    assert "global" in check.message.lower()
+
+
+def test_doctor_warns_when_no_claude_md(tmp_path):
+    report = run_doctor(tmp_path)
+    check = report["claude_md"]
+    assert check.status == CheckStatus.WARN
