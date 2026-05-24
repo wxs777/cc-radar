@@ -2,8 +2,8 @@
 
 Inspected from: `~/.claude/projects/`  
 Date: 2026-05-24  
-Sample file: moneyweb project, session `8367d68a` (14MB, ~3500 records)  
-Also cross-checked against 5 other projects for Skill events.
+Sample: a representative ~14MB session file (~3500 records).  
+Cross-checked against 5 other projects for Skill events.
 
 ---
 
@@ -261,7 +261,7 @@ where `record.message.content[i].name == "Skill"`
 
 ## W1 Smoke Test Result (2026-05-24)
 
-Ran `cc-radar doctor` against real `~/.claude/` (wxq's data):
+Ran `cc-radar doctor` against a real `~/.claude/`:
 
 | Check | Status | Detail |
 |---|---|---|
