@@ -1,6 +1,9 @@
 """Locate Claude Code data on disk."""
 from pathlib import Path
-from .models import SessionFile
+
+import frontmatter
+
+from .models import SessionFile, SkillInfo
 
 
 def find_sessions(claude_home: Path) -> list[SessionFile]:
@@ -21,4 +24,33 @@ def find_sessions(claude_home: Path) -> list[SessionFile]:
                     project=project_dir.name,
                 )
             )
+    return results
+
+
+def find_skills(claude_home: Path) -> list[SkillInfo]:
+    """Return all personal skills under <claude_home>/skills/<name>/SKILL.md."""
+    skills_dir = claude_home / "skills"
+    if not skills_dir.is_dir():
+        return []
+
+    results: list[SkillInfo] = []
+    for skill_dir in skills_dir.iterdir():
+        if not skill_dir.is_dir():
+            continue
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+
+        post = frontmatter.load(skill_md)
+        results.append(
+            SkillInfo(
+                name=skill_dir.name,
+                path=skill_md,
+                description=post.metadata.get("description", ""),
+                source="personal",
+                disable_model_invocation=bool(
+                    post.metadata.get("disable-model-invocation", False)
+                ),
+            )
+        )
     return results
