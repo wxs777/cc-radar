@@ -256,3 +256,20 @@ where `record.message.content[i].name == "Skill"`
 9. **`caller.type`** is always `"direct"` in observed data. Not useful for distinguishing skill types.
 
 10. **Zero Skill events is a valid case.** Skill events WERE found in this user's data (71 events, 6 projects), but a session or project with no Skill events is entirely normal. A downstream parser extracting Skill events must return an empty list — not raise an error — when none are present. Do not treat an empty result as a parse failure.
+
+---
+
+## W1 Smoke Test Result (2026-05-24)
+
+Ran `cc-radar doctor` against real `~/.claude/` (wxq's data):
+
+| Check | Status | Detail |
+|---|---|---|
+| sessions | ✓ OK | Found 43 session(s) under ~/.claude/projects/ |
+| skill_events | ✓ OK | Found 72 Skill tool_use event(s) across 43 session(s) |
+| skills | ✓ OK | Found 123 personal skill(s) |
+| claude_md | ✓ OK | global: 67 lines, ~15 candidate rules |
+
+**Fork decision: GREEN.**
+
+The jsonl Skill event detection works on real data. W2 plan proceeds as originally designed — no need to fall back to CLAUDE.md-only mode. Downstream diagnostics (Unused / Missed Trigger / CLAUDE.md Violations) can all proceed.
