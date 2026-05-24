@@ -1,0 +1,5 @@
+{"type":"user","content":"ok"}
+this line is not json
+{"type":"assistant","content":"reply"}
+
+{"type":"user","content":"after empty line"}
