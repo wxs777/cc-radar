@@ -16,3 +16,30 @@ def test_doctor_warns_when_sessions_dir_missing(tmp_path):
     assert sess_check is not None
     assert sess_check.status == CheckStatus.WARN
     assert "projects" in sess_check.message.lower()
+
+
+def test_doctor_detects_skill_events_present(fixtures_dir):
+    home = fixtures_dir / "home_claude_with_skill_events"
+    report = run_doctor(home)
+    check = report.get("skill_events")
+    assert check is not None
+    assert check.status == CheckStatus.OK
+    assert "2" in check.message  # 2 skill_use events in the with_skill_events fixture
+
+
+def test_doctor_fails_skill_events_when_none_found(fixtures_dir):
+    home = fixtures_dir / "home_claude_no_skill_events"
+    report = run_doctor(home)
+    check = report.get("skill_events")
+    assert check is not None
+    assert check.status == CheckStatus.FAIL
+    assert "no skill" in check.message.lower()
+
+
+def test_doctor_warns_skill_events_when_no_sessions(tmp_path):
+    # No projects/ directory at all
+    report = run_doctor(tmp_path)
+    check = report.get("skill_events")
+    assert check is not None
+    assert check.status == CheckStatus.WARN
+    assert "no sessions" in check.message.lower() or "cannot determine" in check.message.lower()
